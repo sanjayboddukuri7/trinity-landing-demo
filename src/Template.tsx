@@ -5,16 +5,25 @@ import type { Field, Model } from './models/types';
 import { MODELS } from './models';
 import {
   ArrowRight, ArrowUpRight, Check, Icon, ModelBar, Reveal, START_PROJECT_URL, TRINITY_URL, TrinityCredit, WhatsAppButton,
-  saveLead, scrollToId, useCountdown, useLeadCount,
+  saveLead, scrollToId, useCountdown,
 } from './shared';
-import { HeroVisual } from './visuals';
+import { Hero } from './Heroes';
 
-/** Applies a model's colours to the whole document. */
+const DISPLAY: Record<string, string> = {
+  'app-launch': '"Inter Tight", Inter, sans-serif',
+  coaching: 'Fraunces, Georgia, serif',
+  'real-estate': '"DM Serif Display", Georgia, serif',
+  'festival-sale': 'Archivo, Inter, sans-serif',
+  event: '"Space Grotesk", Inter, sans-serif',
+};
+const slugOf = (t: Model['theme']) => MODELS.find(m => m.theme === t)?.slug || 'app-launch';
+
+/** Applies a model's colours and display font to the whole document. */
 export function useTheme(t: Model['theme'] | null) {
   useLayoutEffect(() => {
     const root = document.documentElement.style;
     const vars: Record<string, string> = t
-      ? { brand: t.brand, 'brand-dark': t.brandDark, 'brand-soft': t.brandSoft, accent: t.accent, 'accent-dark': t.accentDark, 'accent-ink': t.accentInk, paper: t.paper, line: t.line }
+      ? { display: DISPLAY[slugOf(t)] || DISPLAY['app-launch'], brand: t.brand, 'brand-dark': t.brandDark, 'brand-soft': t.brandSoft, accent: t.accent, 'accent-dark': t.accentDark, 'accent-ink': t.accentInk, paper: t.paper, line: t.line }
       : {};
     Object.entries(vars).forEach(([k, v]) => root.setProperty(`--${k}`, v));
     return () => Object.keys(vars).forEach(k => root.removeProperty(`--${k}`));
@@ -34,7 +43,7 @@ export function LandingTemplate({ model }: { model: Model }) {
       <Nav model={model} />
       <main>
         <Hero model={model} />
-        <Stats model={model} />
+        {model.slug !== 'real-estate' && <Stats model={model} />}
         <Features model={model} />
         <Steps model={model} />
         <Pricing model={model} />
@@ -120,7 +129,7 @@ function validate(field: Field, value: string): string {
   return /^\+?\d[\d\s-]{8,13}\d$/.test(v) ? '' : 'Please enter a valid phone number.';
 }
 
-function LeadForm({ model, dark = false, id }: { model: Model; dark?: boolean; id: string }) {
+export function LeadForm({ model, dark = false, id }: { model: Model; dark?: boolean; id: string }) {
   const { fields } = model.form;
   const [values, setValues] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
@@ -182,7 +191,7 @@ function LeadForm({ model, dark = false, id }: { model: Model; dark?: boolean; i
   );
 }
 
-function Countdown({ model }: { model: Model }) {
+export function Countdown({ model }: { model: Model }) {
   const c = model.countdown!;
   const { days, hours, mins, secs } = useCountdown(model.slug, c.days);
   return (
@@ -197,47 +206,6 @@ function Countdown({ model }: { model: Model }) {
         ))}
       </div>
     </div>
-  );
-}
-
-function Hero({ model }: { model: Model }) {
-  const count = useLeadCount(model.slug, model.form.proofBase);
-  const h = model.hero;
-  return (
-    <section className="relative overflow-hidden">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_80%_10%,rgb(var(--brand-soft))_0%,transparent_70%),radial-gradient(40%_40%_at_0%_80%,rgb(var(--paper))_0%,transparent_70%)]" />
-      <div className="wrap pt-10 sm:pt-16 pb-16 sm:pb-24 grid lg:grid-cols-[1.1fr_0.9fr] gap-14 items-center">
-        <div>
-          <motion.span initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="eyebrow">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" /> {h.badge}
-          </motion.span>
-          <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-5 font-display text-[40px] sm:text-[60px] leading-[1.04] font-bold tracking-tight">
-            {h.title}{' '}
-            <span className="relative">
-              <span className="relative z-10">{h.highlight}</span>
-              <span className="absolute left-0 right-0 bottom-1 sm:bottom-2 h-3 sm:h-4 bg-accent/60 rounded" />
-            </span>
-          </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12, duration: 0.6 }} className="mt-5 text-lg text-ink-soft max-w-xl">
-            {h.text}
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }} className="mt-8 space-y-5">
-            <LeadForm model={model} id="lead" />
-            {model.countdown && <Countdown model={model} />}
-          </motion.div>
-          <div className="mt-6 flex items-center gap-3 text-sm text-ink-muted">
-            <div className="flex -space-x-2">
-              {['bg-brand', 'bg-accent', 'bg-amber-400', 'bg-sky-400'].map(c => <span key={c} className={`w-8 h-8 rounded-full border-2 border-white ${c}`} />)}
-            </div>
-            <span><b className="text-ink">{count.toLocaleString('en-IN')}</b> {model.form.proofText}</span>
-          </div>
-        </div>
-        <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15, duration: 0.7 }}>
-          <HeroVisual kind={h.visual} />
-        </motion.div>
-      </div>
-    </section>
   );
 }
 
