@@ -11,7 +11,7 @@ import type { Model } from './models/types';
 export const TRINITY_URL = 'https://trinity-tech.vercel.app';
 export const START_PROJECT_URL = `${TRINITY_URL}/project?category=${encodeURIComponent('Landing Page')}`;
 export const whatsappUrl = (about: string) =>
-  `https://wa.me/917075452718?text=${encodeURIComponent(`Hi Trinity Tech, I saw ${about} in Trinity Landing (Prototype) and would like a landing page for my business.`)}`;
+  `https://wa.me/917075452718?text=${encodeURIComponent(`Hi Trinity Tech, I saw ${about} in Landing Page (Prototype) and would like a landing page for my business.`)}`;
 
 const ICONS: Record<string, LucideIcon> = {
   activity: Activity, mic: Mic, building: Building2, shopping: ShoppingBag, ticket: Ticket, flame: Flame, bell: Bell,

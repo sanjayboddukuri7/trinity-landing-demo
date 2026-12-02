@@ -38,7 +38,7 @@ const CHANNELS = [
 export function Gallery() {
   useTheme(GOLD_THEME);
   useEffect(() => {
-    document.title = 'Trinity Landing (Prototype) — landing page models by Trinity Tech';
+    document.title = 'Landing Page (Prototype) — landing page models by Trinity Tech';
   }, []);
 
   return (
@@ -208,7 +208,7 @@ export function Gallery() {
 
       <footer className="border-t border-white/10">
         <div className="wrap py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/50">
-          <p><b className="text-white">Trinity Landing (Prototype)</b> is a prototype by Trinity Tech.</p>
+          <p><b className="text-white">Landing Page (Prototype)</b> is a prototype by Trinity Tech.</p>
           <TrinityCredit dark />
         </div>
       </footer>

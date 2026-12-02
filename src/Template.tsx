@@ -25,7 +25,7 @@ export function LandingTemplate({ model }: { model: Model }) {
   useTheme(model.theme);
   const index = MODELS.indexOf(model);
   useEffect(() => {
-    document.title = `${model.name} · ${model.kind} — Trinity Landing (Prototype)`;
+    document.title = `${model.name} · ${model.kind} — Landing Page (Prototype)`;
   }, [model]);
 
   return (
@@ -457,7 +457,7 @@ function Footer({ model, next }: { model: Model; next?: Model }) {
           <Logo model={model} />
           <p className="mt-3 text-sm text-ink-muted max-w-md">
             This is a sample <b className="text-ink">{model.kind.toLowerCase()}</b> landing page from{' '}
-            <a href="#/" className="font-semibold text-brand hover:underline">Trinity Landing (Prototype)</a> by{' '}
+            <a href="#/" className="font-semibold text-brand hover:underline">Landing Page (Prototype)</a> by{' '}
             <a href={TRINITY_URL} target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">Trinity Tech</a>.
             {' '}{model.name} and everything on this page are made up.
           </p>

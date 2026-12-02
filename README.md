@@ -1,4 +1,4 @@
-# Trinity Landing (Prototype)
+# Landing Page (Prototype)
 
 A prototype by [Trinity Tech](https://trinity-tech.vercel.app) that explains **what a landing page is** and shows **5 working landing page models** for different kinds of business.
 
