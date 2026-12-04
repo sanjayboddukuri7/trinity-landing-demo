@@ -425,7 +425,7 @@ function Footer({ model, next }: { model: Model; next?: Model }) {
           <Logo model={model} />
           <p className="mt-3 text-sm text-ink-muted max-w-md">
             This is a sample <b className="text-ink">{model.kind.toLowerCase()}</b> landing page from{' '}
-            <a href="#/" className="font-semibold text-brand hover:underline">Landing Page (Prototype)</a> by{' '}
+            <a href="#/all" className="font-semibold text-brand hover:underline">Landing Page (Prototype)</a> by{' '}
             <a href={TRINITY_URL} target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">Trinity Tech</a>.
             {' '}{model.name} and everything on this page are made up.
           </p>
@@ -435,7 +435,7 @@ function Footer({ model, next }: { model: Model; next?: Model }) {
             Get a page like this <ArrowUpRight className="w-4 h-4" />
           </a>
           <div className="flex gap-4 text-sm font-semibold">
-            <a href="#/" className="text-ink-soft hover:text-brand">All models</a>
+            <a href="#/all" className="text-ink-soft hover:text-brand">All models</a>
             {next && <a href={`#/${next.slug}`} className="text-ink-soft hover:text-brand">Next: {next.kind} →</a>}
           </div>
           <TrinityCredit />

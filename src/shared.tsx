@@ -142,7 +142,7 @@ export function ModelBar({ model, index, total, prev, next }: { model: Model; in
   return (
     <div role="note" className={`${GOLD} text-[12.5px]`}>
       <div className="wrap py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-        <a href="#/" className="inline-flex items-center gap-1.5 font-semibold hover:underline underline-offset-2">
+        <a href="#/all" className="inline-flex items-center gap-1.5 font-semibold hover:underline underline-offset-2">
           <LayoutGrid className="w-3.5 h-3.5" /> All landing page models
         </a>
         <span className="flex items-center gap-2 text-center">
