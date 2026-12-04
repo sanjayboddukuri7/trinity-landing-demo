@@ -243,7 +243,9 @@ function Features({ model }: { model: Model }) {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {f.items.map((it, i) => (
             <Reveal key={it.title} delay={(i % 3) * 0.08}>
-              <div className="group h-full rounded-3xl border border-line bg-white p-6 hover:shadow-soft hover:-translate-y-1 transition-[box-shadow,transform]">
+              <div className="group relative overflow-hidden h-full rounded-3xl border border-line bg-white p-6 hover:shadow-soft hover:-translate-y-1 transition-[box-shadow,transform]">
+                <span className="absolute inset-x-0 top-0 h-1 bg-brand origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500" aria-hidden />
+                <span className="pointer-events-none absolute -right-1 -top-4 font-display text-8xl font-bold text-brand opacity-[0.06]" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
                 <span className="w-11 h-11 rounded-2xl bg-brand-soft text-brand grid place-items-center group-hover:bg-brand group-hover:text-white transition-colors">
                   <Icon name={it.icon} />
                 </span>
@@ -337,28 +339,46 @@ function Pricing({ model }: { model: Model }) {
 }
 
 function Testimonials({ model }: { model: Model }) {
+  const items = model.testimonials.items;
+  const [i, setI] = useState(0);
+  const [hold, setHold] = useState(false);
+  useEffect(() => {
+    if (hold || items.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setI(x => (x + 1) % items.length), 6500);
+    return () => clearInterval(t);
+  }, [hold, items.length]);
+  const t = items[i];
   return (
     <section className="py-20 sm:py-28 bg-paper">
       <div className="wrap">
         <SectionHead eyebrow="Reviews" title={model.testimonials.title} text="Sample reviews for this prototype." />
-        <div className="grid md:grid-cols-3 gap-5">
-          {model.testimonials.items.map((t, i) => (
-            <Reveal key={t.name} delay={i * 0.08} className="h-full">
-              <figure className="h-full rounded-3xl bg-white border border-line p-7 flex flex-col">
-                <div className="flex gap-0.5 text-amber-400" aria-label="5 out of 5 stars">
-                  {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="w-4 h-4" fill="currentColor" />)}
-                </div>
-                <blockquote className="mt-4 text-[16px] leading-relaxed flex-1">“{t.text}”</blockquote>
-                <figcaption className="mt-6 flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-full bg-brand-soft text-brand font-bold grid place-items-center">{t.name[0]}</span>
-                  <span>
-                    <span className="block font-semibold text-sm">{t.name}</span>
-                    <span className="block text-xs text-ink-muted">{t.role}</span>
-                  </span>
+        <div className="grid lg:grid-cols-[1.3fr_0.7fr] gap-5" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
+          <div className="relative overflow-hidden rounded-[32px] bg-brand text-white p-8 sm:p-12 min-h-[300px] flex flex-col shadow-glow">
+            <span className="absolute -right-6 -top-16 font-display text-[220px] leading-none opacity-15" aria-hidden>“</span>
+            <div className="flex gap-0.5 text-accent" aria-label="5 out of 5 stars">{Array.from({ length: 5 }).map((_, k) => <Star key={k} className="w-4 h-4" fill="currentColor" />)}</div>
+            <AnimatePresence mode="wait">
+              <motion.figure key={i} initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -20, filter: 'blur(6px)' }} transition={{ duration: 0.55 }} className="mt-6 flex-1 flex flex-col">
+                <blockquote className="font-display text-2xl sm:text-[34px] leading-[1.2] flex-1">“{t.text}”</blockquote>
+                <figcaption className="mt-8 flex items-center gap-3">
+                  <span className="w-11 h-11 rounded-full bg-white/15 font-bold grid place-items-center">{t.name[0]}</span>
+                  <span><b className="block">{t.name}</b><span className="text-sm text-white/70">{t.role}</span></span>
                 </figcaption>
-              </figure>
-            </Reveal>
-          ))}
+              </motion.figure>
+            </AnimatePresence>
+            <div className="mt-6 h-1 rounded-full bg-white/15 overflow-hidden" aria-hidden>
+              <motion.div key={i + String(hold)} className="h-full bg-accent" initial={{ width: '0%' }} animate={{ width: hold ? '0%' : '100%' }} transition={{ duration: 6.5, ease: 'linear' }} />
+            </div>
+          </div>
+          <ul className="grid gap-3 content-start">
+            {items.map((x, k) => (
+              <li key={x.name}>
+                <button onClick={() => setI(k)} aria-pressed={k === i} className={`w-full text-left rounded-2xl border p-4 bg-white transition-all ${k === i ? 'border-brand shadow-soft' : 'border-line hover:border-brand/50'}`}>
+                  <span className="line-clamp-2 text-sm text-ink-soft">“{x.text}”</span>
+                  <span className="mt-2 block text-sm font-semibold">{x.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
@@ -371,24 +391,25 @@ function Faq({ model }: { model: Model }) {
     <section id="faq" className="py-20 sm:py-28">
       <div className="wrap max-w-3xl">
         <SectionHead eyebrow="FAQ" title="Questions, answered." />
-        <div className="divide-y divide-line border-y border-line">
+        <div className="space-y-3">
           {model.faqs.map((f, i) => {
             const isOpen = open === i;
             return (
-              <div key={f.q}>
-                <button onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen}
-                  className="w-full py-5 flex items-center justify-between gap-4 text-left font-display text-lg font-semibold hover:text-brand transition-colors">
-                  {f.q}
-                  <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-brand' : ''}`} />
+              <motion.div key={f.q} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }}
+                className={`rounded-2xl border overflow-hidden transition-colors duration-300 ${isOpen ? 'bg-brand text-white border-transparent shadow-glow' : 'bg-white border-line hover:border-brand/50'}`}>
+                <button onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen} className="w-full p-5 flex items-center gap-4 text-left">
+                  <span className={`font-display text-2xl font-bold tabular-nums w-9 shrink-0 ${isOpen ? 'text-white/60' : 'text-brand'}`}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className="flex-1 font-display text-lg font-semibold">{f.q}</span>
+                  <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                      <p className="pb-5 text-ink-soft leading-relaxed">{f.a}</p>
+                      <p className="pb-5 px-5 pl-[4.25rem] text-white/85 leading-relaxed">{f.a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </motion.div>
             );
           })}
         </div>
